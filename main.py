@@ -5,12 +5,10 @@ import asyncio
 
 class game:
     def __init__(self):
-        pygame.init()
-        pygame.display.set_caption("noodle factory")
-        self.screen = pygame.display.set_mode((800, 400))
+        self.screen = None
         self.clock = pygame.time.Clock()
-        self.score_font = pygame.font.Font(r"font\Pixeltype.ttf", 40)
-        self.text_font = pygame.font.Font(r"font\Pixeltype.ttf", 50)
+        self.score_font = pygame.font.Font(r"font/Pixeltype.ttf", 40)
+        self.text_font = pygame.font.Font(r"font/Pixeltype.ttf", 50)
 
         # start self.screen
         self.game_name = self.text_font.render("Pixel  Runner", False, (111, 196, 169))
@@ -23,36 +21,36 @@ class game:
         self.end_rect = self.end_message.get_rect(center=(400, 190))
         self.restart_message = self.text_font.render("press space to restart", False, "#0DFF00A4")
         self.restart_rect = self.restart_message.get_rect(center=(400, 240))
-        self.final_surf = pygame.image.load(r'graphics/final.png').convert_alpha()
+        self.final_surf = pygame.image.load('graphics/final.png').convert_alpha()
         self.final_rect = self.final_surf.get_rect(topleft=(0, 0))
 
 
         # playing self.screen
         self.logo_surf = self.score_font.render("Noodle   Factory", False, "Black")
         self.logo_rect = self.logo_surf.get_rect(center=(135, 40))
-        self.sky_surf = pygame.image.load(r'graphics/Sky.png').convert_alpha()
+        self.sky_surf = pygame.image.load('graphics/Sky.png').convert_alpha()
         self.sky_rect = self.end_message.get_rect(topleft=(0, 0))
-        self.sky_surf2 = pygame.image.load(r'graphics/Sky.png').convert_alpha()
+        self.sky_surf2 = pygame.image.load('graphics/Sky.png').convert_alpha()
         self.sky_rect2 = self.end_message.get_rect(topleft=(800, 0))
-        self.ground_surf = pygame.image.load(r'graphics/ground.png').convert_alpha()
+        self.ground_surf = pygame.image.load('graphics/ground.png').convert_alpha()
         self.ground_rect = self.end_message.get_rect(topleft=(0, 300))
-        self.ground_surf2 = pygame.image.load(r'graphics/ground.png').convert_alpha()
+        self.ground_surf2 = pygame.image.load('graphics/ground.png').convert_alpha()
         self.ground_rect2 = self.end_message.get_rect(topleft=(800, 300))
 
         # player
-        player_1 = pygame.image.load(r'graphics\Player\player_walk_1.png').convert_alpha()
-        player_2 = pygame.image.load(r'graphics\Player\player_walk_2.png').convert_alpha()
+        player_1 = pygame.image.load('graphics/Player/player_walk_1.png').convert_alpha()
+        player_2 = pygame.image.load('graphics/Player/player_walk_2.png').convert_alpha()
         self.player_walk = [player_1, player_2]
         self.player_index = 0
-        self.player_jump = pygame.image.load(r'graphics\Player\jump.png').convert_alpha()
+        self.player_jump = pygame.image.load('graphics/Player/jump.png').convert_alpha()
         self.player_surf = self.player_walk[self.player_index]
 
         self.player_rect = self.player_surf.get_rect(bottomleft=(80, 300))
-        self.player_duck_surf = pygame.image.load(r'graphics\Player\duck.png').convert_alpha()
+        self.player_duck_surf = pygame.image.load('graphics/Player/duck.png').convert_alpha()
         self.player_duck_rect = self.player_duck_surf.get_rect(bottomleft=(80, 300))
-        self.player_dead_surf = pygame.image.load(r"graphics\Player\player_dead.png").convert_alpha()
+        self.player_dead_surf = pygame.image.load(r"graphics/Player/player_dead.png").convert_alpha()
         self.player_dead_rect = self.player_dead_surf.get_rect()
-        self.player_stand = pygame.image.load(r'graphics\Player\player_stand.png').convert_alpha()
+        self.player_stand = pygame.image.load('graphics/Player/player_stand.png').convert_alpha()
         self.player_stand = pygame.transform.scale2x(self.player_stand)
         self.player_stand_rect = self.player_stand.get_rect(center=(400, 200))
 
@@ -70,8 +68,8 @@ class game:
         self.highest_score = 0
 
         # Timer & obstacles
-        self.snail_surf = pygame.image.load(r'graphics\snail\snail1.png').convert_alpha()
-        self.fly_surf = pygame.image.load(r'graphics\Fly\Fly1.png').convert_alpha()
+        self.snail_surf = pygame.image.load('graphics/snail/snail1.png').convert_alpha()
+        self.fly_surf = pygame.image.load('graphics/Fly/Fly1.png').convert_alpha()
         self.time_choices = np.random.normal(1500, 200, 100)
         self.time_choices = np.clip(self.time_choices, 800, 2100)
         self.obstacle_timer = pygame.USEREVENT + 1
@@ -139,14 +137,16 @@ class game:
 
     
     async def main(self):
-        # global self.player_walk, self.player_surf, self.acceleration, self.cur_velocity, self.jump, self.duck, self.start_score, self.highest_score, self.obstacle_speed, self.set_obstacle, self.obstacle_list, self.time_choices, self.obstacle_timer, self.acceleration_choices, self.frame, initial_self.frame, self.game_active, animation, self.animation_length, self.time_count, self.highest_rect, self.game_name, self.game_name_rect, self.start_message, self.start_message_rect
+        pygame.init()
+        pygame.display.set_caption('Noodle Factory')
+        self.screen = pygame.display.set_mode((800, 400))
         while True:
 
             # event loop
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
-                    exit()
+                    return
                 if self.game_active:
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_SPACE:
@@ -185,13 +185,11 @@ class game:
                     self.initial_frame = self.frame
                     bg_acceleration = round(choice(self.acceleration_choices)) # 1 or 0
                     self.obstacle_speed += bg_acceleration
-                    print(self.obstacle_speed)
 
                     if bg_acceleration:
                         self.time_count += 1
                         self.time_choices = np.random.normal(1500 - 10 * self.time_count, 100, 100)
                         self.time_choices = np.clip(self.acceleration_choices, 800, 2100)
-                        print(1500 - 10 * self.time_count)
 
 
                 # background logic
@@ -301,7 +299,7 @@ class game:
                         self.screen.blit(self.end_message, self.end_rect)
                         self.screen.blit(self.restart_message, self.restart_rect)
                         self.screen.blit(end_highest_surf, end_highest_rect)
-                        self.player_dead_surf = pygame.image.load(r"graphics\Player\player_dead.png").convert_alpha()
+                        self.player_dead_surf = pygame.image.load(r"graphics/Player/player_dead.png").convert_alpha()
                         self.player_dead_rect = self.player_dead_surf.get_rect()
 
 
